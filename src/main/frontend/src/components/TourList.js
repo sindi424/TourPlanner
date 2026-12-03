@@ -1,26 +1,9 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useState } from "react";
 
-const TourList = ({ onSelectTour, onCreateTour }) => {
-    const [tours, setTours] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+// Shows the tours that App.js loaded. It doesn't load anything itself,
+// otherwise it would have its own copy that doesn't update after a create or delete.
+const TourList = ({ tours, loading, error, onSelectTour, onCreateTour }) => {
     const [searchTerm, setSearchTerm] = useState('');
-
-    useEffect(() => {
-        const fetchTours = async () => {
-            try {
-                const response = await axios.get('/tour');
-                setTours(response.data);
-                setLoading(false);
-            } catch (err) {
-                setError(err.message);
-                setLoading(false);
-            }
-        };
-
-        fetchTours();
-    }, []);
 
     if (loading) return <div>Loading...</div>;
     if (error) return <div>Error: {error}</div>;
@@ -42,8 +25,8 @@ const TourList = ({ onSelectTour, onCreateTour }) => {
                 style={{ marginBottom: '10px', width: '100%' }}
             />
             <ul>
-                {filteredTours.map((tour, index) => (
-                    <li key={index} onClick={() => onSelectTour(tour)}>
+                {filteredTours.map((tour) => (
+                    <li key={tour.id} onClick={() => onSelectTour(tour)}>
                         {tour.name}
                     </li>
                 ))}

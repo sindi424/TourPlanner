@@ -30,8 +30,11 @@ const LogList = ({ tourId, onDisplayLogForm, onEditLog}) => {
     const onDeleteLog = async (id) => {
         try {
             await axios.delete(`/tour-logs/${id}`);
+            // also remove it from the list on screen
+            setLogs(logs.filter(log => log.id !== id));
         } catch (error) {
-            console.error("Error deleting the tour", error);
+            console.error("Error deleting the log", error);
+            alert("Could not delete the log.");
         }
     };
 
@@ -60,7 +63,7 @@ const LogList = ({ tourId, onDisplayLogForm, onEditLog}) => {
                         <p>Total Distance: {log.totalDistance} m</p>
                         <p>Total Time: {log.totalTime}</p>
                         <p>Rating: {log.rating} / 10</p>
-                        <button onClick={onEditLog} style={{marginRight: '10px'}}>Placeholder Update Log</button>
+                        <button onClick={() => onEditLog(log)} style={{marginRight: '10px'}}>Update Log</button>
                         <button onClick={() => onDeleteLog(log.id)}>Delete Log</button>
                         <br/>
                         <br/>

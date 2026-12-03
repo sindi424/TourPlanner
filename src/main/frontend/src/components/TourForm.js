@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-const TourForm = () => {
+const TourForm = ({ onCreateTour }) => {
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [from, setFrom] = useState({ country: '', city: '', street: '' });
@@ -41,13 +41,9 @@ const TourForm = () => {
             });
 
             if (response.status === 200) {
-                alert('Tour created successfully');
-                // Reset the form fields
-                setName('');
-                setDescription('');
-                setFrom({ country: '', city: '', street: '' });
-                setTo({ country: '', city: '', street: '' });
-                setTransportType('driving-car');
+                // the backend sends back the saved tour (with its id and route info),
+                // App adds it to the list and closes the form
+                onCreateTour(response.data);
             } else {
                 alert('Failed to create tour');
             }

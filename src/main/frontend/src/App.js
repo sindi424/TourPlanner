@@ -1,5 +1,6 @@
 import './App.css';
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import TourForm from "./components/TourForm";
 import TourList from "./components/TourList";
 import TourDetails from "./components/TourDetails";
@@ -19,6 +20,25 @@ const App = () => {
     const [editingLog, setEditingLog] = useState(false);
     const [selectedLog, setSelectedLog] = useState(null);
     const [logs, setLogs] = useState([]);
+    const [loadingTours, setLoadingTours] = useState(true);
+    const [toursError, setToursError] = useState(null);
+
+    // Load all tours once when the app starts.
+    // After that we only change this list (create, update, delete),
+    // so the tour list on the left always shows the latest state without F5.
+    useEffect(() => {
+        const loadTours = async () => {
+            try {
+                const response = await axios.get('/tour');
+                setTours(response.data);
+            } catch (err) {
+                setToursError(err.message);
+            }
+            setLoadingTours(false);
+        };
+
+        loadTours();
+    }, []);
 
     const handleCreateTour = (newTour) => {
         setTours([...tours, newTour]);
@@ -106,6 +126,8 @@ const App = () => {
                 <div className="tour-list">
                     <TourList
                         tours={tours}
+                        loading={loadingTours}
+                        error={toursError}
                         selectedTourId={selectedTourId}
                         onSelectTour={handleSelectTour}
                         onCreateTour={handleCreateButtonClick}
