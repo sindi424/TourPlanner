@@ -1,8 +1,10 @@
 package com.example.jpademo;
 
+import com.example.jpademo.service.dtos.TourDto;
 import com.example.jpademo.service.dtos.TourLogDto;
 import com.example.jpademo.service.impl.ReportService;
 import com.example.jpademo.service.impl.TourLogService;
+import com.example.jpademo.service.impl.TourServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -11,10 +13,12 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 public class ReportServiceTests {
@@ -24,6 +28,9 @@ public class ReportServiceTests {
 
     @Mock
     private TourLogService tourLogService;
+
+    @Mock
+    private TourServiceImpl tourServiceImpl;
 
     @BeforeEach
     public void setUp() {
@@ -88,5 +95,35 @@ public class ReportServiceTests {
         int result = ReflectionTestUtils.invokeMethod(reportService, "calculateAverageRating", tourId);
 
         assertEquals(3, result);
+    }
+
+    @Test
+    public void testCreateTourReportReturnsPdf() throws Exception {
+        TourDto tour = TourDto.builder()
+                .id(1L).name("Wien - Graz").description("Test tour")
+                .startLocation("Wien").endLocation("Graz").transportType("car")
+                .tourDistance(200.0).estimatedTime(Duration.ofMinutes(120))
+                .build();
+        TourLogDto log = TourLogDto.builder()
+                .timestamp(LocalDateTime.of(2026, 12, 1, 10, 0))
+                .totalTime(Duration.ofMinutes(130)).totalDistance(201.5).rating(4)
+                .build();
+
+        byte[] pdf = reportService.createTourReport(tour, List.of(log));
+
+        assertTrue(pdf.length > 0);
+        assertEquals("%PDF", new String(pdf, 0, 4));
+    }
+
+    @Test
+    public void testCreateSummaryReportReturnsPdf() throws Exception {
+        TourDto tour = TourDto.builder().id(1L).name("Wien - Graz").build();
+        when(tourServiceImpl.findAllTours()).thenReturn(List.of(tour));
+        when(tourLogService.findAllLogsByTour(1L)).thenReturn(List.of());
+
+        byte[] pdf = reportService.createSummaryReport();
+
+        assertTrue(pdf.length > 0);
+        assertEquals("%PDF", new String(pdf, 0, 4));
     }
 }

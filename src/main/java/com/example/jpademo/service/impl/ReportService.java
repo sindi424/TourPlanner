@@ -15,6 +15,7 @@ import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.UnitValue;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 
@@ -30,11 +31,9 @@ public class ReportService {
     }
 
 
-    public String createTourReport(String target, TourDto tour, java.util.List<TourLogDto> logs) throws IOException {
-        String basePath = getClass().getClassLoader().getResource("").getPath(); // Get base path of resources
-        System.out.println(basePath);
-        String completeTarget = basePath + "../../src/main/java/com/example/jpademo/persistence/report_files/" + target;
-        PdfWriter writer = new PdfWriter(completeTarget);
+    public byte[] createTourReport(TourDto tour, java.util.List<TourLogDto> logs) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(out);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf);
 
@@ -80,13 +79,12 @@ public class ReportService {
         }
         document.add(table);
         document.close();
-        return completeTarget;
+        return out.toByteArray();
     }
 
-    public String createSummaryReport(String target) throws IOException {
-        String basePath = getClass().getClassLoader().getResource("").getPath(); // Get base path of resources
-        String completeTarget = basePath + "../../src/main/java/com/example/jpademo/persistence/report_files/" + target;
-        PdfWriter writer = new PdfWriter(completeTarget);
+    public byte[] createSummaryReport() throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(out);
         PdfDocument pdf = new PdfDocument(writer);
         Document document = new Document(pdf);
 
@@ -116,11 +114,11 @@ public class ReportService {
             table.addCell(String.valueOf(calculateAverageDistance(tour.getId())));
             table.addCell(String.valueOf(calculateAverageRating(tour.getId())));
 
-            document.add(table);
             table.setFontSize(14).setBackgroundColor(ColorConstants.WHITE);
+            document.add(table);
         }
         document.close();
-        return completeTarget;
+        return out.toByteArray();
     }
 
     private Duration calculateAverageTime(Long tourId){

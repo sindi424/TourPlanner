@@ -15,39 +15,33 @@ const TourDetails = ({ tour, onDelete, onEdit }) => {
         }
     };
 
-    const onCreateTourReport = async () => {
-        const response = await axios.get(`/report/tour/${tour.id}`, {
-            responseType: 'blob',
-            params: {
-                target: "Tour" + tour.id + "_tourReport.pdf"
-            },
-        });
-
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'tourReport.pdf');
-        document.body.appendChild(link);
-        link.click();
-        link.parentNode.removeChild(link);
+    const downloadPdf = async (url, fileName) => {
+        try {
+            const response = await axios.get(url, {
+                responseType: 'blob',
+                params: { target: fileName },
+            });
+            const blobUrl = window.URL.createObjectURL(
+                new Blob([response.data], { type: 'application/pdf' })
+            );
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode.removeChild(link);
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error("Error creating the report", error);
+            alert("Could not create the report. Is the backend running?");
+        }
     };
 
-    const onCreateSummaryReport = async () => {
-        const response = await axios.get(`/report/summary`, {
-            responseType: 'blob',
-            params: {
-                target: "Tour" + tour.id + "_summaryReport.pdf"
-            },
-        });
+    const onCreateTourReport = () =>
+        downloadPdf(`/report/tour/${tour.id}`, "Tour" + tour.id + "_tourReport.pdf");
 
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'tourReport.pdf');
-        document.body.appendChild(link);
-        link.click();
-        link.parentNode.removeChild(link);
-    };
+    const onCreateSummaryReport = () =>
+        downloadPdf(`/report/summary`, "summaryReport.pdf");
 
     const getPopularityString = (popularity) => {
         const popularityMap = [
