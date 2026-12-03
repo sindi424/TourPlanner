@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 // Shows the tours that App.js loaded. It doesn't load anything itself,
 // otherwise it would have its own copy that doesn't update after a create or delete.
-const TourList = ({ tours, loading, error, onSelectTour, onCreateTour }) => {
+const TourList = ({ tours, loading, error, selectedTourId, onSelectTour, onCreateTour }) => {
     const [searchTerm, setSearchTerm] = useState('');
 
     if (loading) return <div>Loading...</div>;
@@ -26,7 +26,11 @@ const TourList = ({ tours, loading, error, onSelectTour, onCreateTour }) => {
             />
             <ul>
                 {filteredTours.map((tour) => (
-                    <li key={tour.id} onClick={() => onSelectTour(tour)}>
+                    <li
+                        key={tour.id}
+                        onClick={() => onSelectTour(tour)}
+                        className={tour.id === selectedTourId ? 'selected' : ''}
+                    >
                         {tour.name}
                     </li>
                 ))}
