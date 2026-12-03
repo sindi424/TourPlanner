@@ -18,6 +18,6 @@ public interface MapApi {
 
     TourEntity searchTourInformation(TourEntity tourEntity);
 
-    List<double[]> searchDirection(String start, String end);
+    List<double[]> searchDirection(String start, String end, String transportType);
 
 }

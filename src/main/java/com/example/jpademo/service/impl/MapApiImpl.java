@@ -73,33 +73,37 @@ public class MapApiImpl implements MapApi {
     }
 
     @Override
-    public List<double[]> searchDirection(String start, String end) {
-        String[] profiles = {"driving-car", "cycling-regular", "foot-walking"};
-        String profile = profiles[2];
+    public List<double[]> searchDirection(String start, String end, String transportType) {
         RestTemplate restTemplate = new RestTemplate();
         ResponseEntity<String> response = restTemplate.getForEntity(
-                "https://api.heigit.org/openrouteservice/v2/directions/" + profile + "?api_key=" + apiKey + "&start=" + start + "&end=" + end,
+                "https://api.heigit.org/openrouteservice/v2/directions/" + transportType + "?api_key=" + apiKey + "&start=" + start + "&end=" + end,
                 String.class);
 
+        if (response.getStatusCode() != HttpStatus.OK) {
+            return new ArrayList<>();
+        }
+        return parseRouteCoordinates(response.getBody());
+    }
+
+    // OpenRouteService sends the points as [longitude, latitude],
+    // but Leaflet on the frontend wants [latitude, longitude], so we swap them here.
+    List<double[]> parseRouteCoordinates(String json) {
         List<double[]> routeCoordinates = new ArrayList<>();
-        if (response.getStatusCode() == HttpStatus.OK) {
-            JSONObject jsonResponse = new JSONObject(response.getBody());
-            System.out.println(jsonResponse);
 
-            JSONArray features = jsonResponse.getJSONArray("features");
-            if (features.length() < 1) {
-                return null;
-            }
-            JSONObject geometry = features.getJSONObject(0).getJSONObject("geometry");
-            JSONArray coordinates = geometry.getJSONArray("coordinates");
+        JSONArray features = new JSONObject(json).getJSONArray("features");
+        if (features.length() == 0) {
+            return routeCoordinates;
+        }
 
-            // Swapping longitude and latitude for each coordinate
-            for (int i = 0; i < coordinates.length(); i++) {
-                JSONArray coord = coordinates.getJSONArray(i);
-                double longitude = coord.getDouble(0);
-                double latitude = coord.getDouble(1);
-                routeCoordinates.add(new double[]{latitude, longitude});
-            }
+        JSONArray coordinates = features.getJSONObject(0)
+                .getJSONObject("geometry")
+                .getJSONArray("coordinates");
+
+        for (int i = 0; i < coordinates.length(); i++) {
+            JSONArray point = coordinates.getJSONArray(i);
+            double longitude = point.getDouble(0);
+            double latitude = point.getDouble(1);
+            routeCoordinates.add(new double[]{latitude, longitude});
         }
         return routeCoordinates;
     }

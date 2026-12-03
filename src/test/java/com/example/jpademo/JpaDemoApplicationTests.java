@@ -38,7 +38,7 @@ class JpaDemoApplicationTests {
         System.out.println(coordinates1);
         // start: 16.381029,48.235378
         // end: 16.392599,48.22038
-        List<double[]> routes = mapApi.searchDirection(coordinates1, coordinates2);
+        List<double[]> routes = mapApi.searchDirection(coordinates1, coordinates2, "foot-walking");
 
         AtomicInteger i = new AtomicInteger();
         StringBuffer sb = new StringBuffer();

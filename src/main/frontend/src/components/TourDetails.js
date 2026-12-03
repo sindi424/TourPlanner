@@ -1,5 +1,6 @@
 import React from "react";
 import axios from "axios";
+import TourMap from "./TourMap";
 
 const TourDetails = ({ tour, onDelete, onEdit }) => {
     if (!tour) {
@@ -82,6 +83,7 @@ const TourDetails = ({ tour, onDelete, onEdit }) => {
             <p>Estimated Time: {tour.estimatedTime} minutes</p>
             <p>Popularity: {getPopularityString(tour.popularity)}</p>
             <p>Child Friendliness: {getChildFriendlinessString(tour.childFriendliness)}</p>
+            <TourMap tourId={tour.id} />
             <button onClick={onEdit} style={{marginRight: '10px'}}>Update Tour</button>
             <button onClick={onDeleteTour}>Delete Tour</button>
             <br/>
