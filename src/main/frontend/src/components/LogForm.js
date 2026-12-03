@@ -1,23 +1,31 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-const LogForm = ({ tourId }) => {
+const LogForm = ({ tourId, onLogCreated }) => {
     const [timestamp, setTimestamp] = useState('');
     const [comment, setComment] = useState('');
     const [difficulty, setDifficulty] = useState(1);
     const [totalDistance, setTotalDistance] = useState('');
-    const [totalTime, setTotalTime] = useState('');
+    const [hours, setHours] = useState('');
+    const [minutes, setMinutes] = useState('');
     const [rating, setRating] = useState(1);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        const h = parseInt(hours || '0', 10);
+        const m = parseInt(minutes || '0', 10);
+        if (h * 60 + m <= 0) {
+            alert('Please enter a total time greater than 0.');
+            return;
+        }
 
         const newLog = {
             timestamp,
             comment,
             difficulty,
             totalDistance,
-            totalTime,
+            totalTime: `PT${h}H${m}M`, // ISO-8601 duration, which the backend expects
             rating,
             tourId,
         };
@@ -30,19 +38,17 @@ const LogForm = ({ tourId }) => {
             });
 
             if (response.status === 200) {
-                alert('Log created successfully');
-                // Reset the form fields
-                setTimestamp('');
-                setComment('');
-                setDifficulty(1);
-                setTotalDistance('');
-                setTotalTime('');
-                setRating(1);
+                if (onLogCreated) {
+                    onLogCreated(response.data); // go back to the list, which reloads the logs
+                } else {
+                    alert('Log created successfully');
+                }
             } else {
                 alert('Failed to create log');
             }
         } catch (error) {
-            alert('An error occurred: ' + error.message);
+            console.error('Error creating log', error);
+            alert('Could not create the log: ' + (error.response?.data?.error || error.message));
         }
     };
 
@@ -87,13 +93,24 @@ const LogForm = ({ tourId }) => {
                 />
             </div>
             <div>
-                <label>Total Time (e.g., PT2H30M):</label>
+                <label>Total Time:</label>
                 <input
-                    type="text"
-                    value={totalTime}
-                    onChange={(e) => setTotalTime(e.target.value)}
-                    required
-                />
+                    type="number"
+                    min="0"
+                    placeholder="hours"
+                    value={hours}
+                    onChange={(e) => setHours(e.target.value)}
+                    style={{ width: '80px' }}
+                /> h{' '}
+                <input
+                    type="number"
+                    min="0"
+                    max="59"
+                    placeholder="minutes"
+                    value={minutes}
+                    onChange={(e) => setMinutes(e.target.value)}
+                    style={{ width: '80px' }}
+                /> min
             </div>
             <div>
                 <label>Rating (1-10):</label>

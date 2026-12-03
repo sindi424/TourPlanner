@@ -138,7 +138,7 @@ public class TourServiceImpl implements TourService {
                 return difficulties.get(difficulties.size()/2);
         }
         else{
-            return difficulties.get(difficulties.size()/2 - 1) + difficulties.get(difficulties.size()/2) /2;
+            return (difficulties.get(difficulties.size()/2 - 1) + difficulties.get(difficulties.size()/2)) / 2;
         }
     }
 

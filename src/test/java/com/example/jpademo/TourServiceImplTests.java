@@ -3,6 +3,7 @@ package com.example.jpademo;
 import com.example.jpademo.persistence.entities.TourEntity;
 import com.example.jpademo.persistence.repositories.TourRepository;
 import com.example.jpademo.service.dtos.TourDto;
+import com.example.jpademo.service.dtos.TourLogDto;
 import com.example.jpademo.service.impl.MapApiImpl;
 import com.example.jpademo.service.impl.TourServiceImpl;
 import com.example.jpademo.service.mapper.TourMapper;
@@ -11,8 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.test.util.ReflectionTestUtils;
 
 
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -134,5 +137,17 @@ public class TourServiceImplTests {
         tourService.deleteTour(id);
 
         verify(tourRepository, times(1)).deleteById(id);
+    }
+
+    @Test
+    public void testMedianDifficultyWithEvenNumberOfLogs() {
+        // difficulties 2 and 4 -> median must be (2 + 4) / 2 = 3, not 2 + 4 / 2 = 4
+        List<TourLogDto> logs = List.of(
+                TourLogDto.builder().difficulty(4).totalTime(Duration.ofMinutes(60)).build(),
+                TourLogDto.builder().difficulty(2).totalTime(Duration.ofMinutes(60)).build());
+
+        int median = ReflectionTestUtils.invokeMethod(tourService, "calculateMedianDifficulty", logs);
+
+        assertEquals(3, median);
     }
 }

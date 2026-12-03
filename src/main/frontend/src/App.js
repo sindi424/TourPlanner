@@ -89,7 +89,7 @@ const App = () => {
             displayComponent = <TourDetails tour={selectedTour} onDelete={() => handleDeleteTour(selectedTour.id)} onEdit={handleEditTour} />;
         } else if (activeTab === 'logs') {
             if(displayLogForm){
-                displayComponent = <LogForm tourId={selectedTour.id} />
+                displayComponent = <LogForm tourId={selectedTour.id} onLogCreated={() => setDisplayLogForm(false)} />
             } else if(editingLog && selectedLog){
                 displayComponent = <LogUpdate log={selectedLog} onCancelLog={handleCancelUpdateLog} onUpdateLog={handleUpdateLog}/>
             }
