@@ -29,8 +29,6 @@ class JpaDemoApplicationTests {
     void contextLoads() {
     }
 
-// ... your test methods ...
-
     @Test
     void test_searchAddress() {
         String coordinates1 = mapApi.searchAddress("Austria, 1200 Wien, Höchstädtplatz");

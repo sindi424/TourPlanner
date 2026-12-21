@@ -21,7 +21,6 @@ public class JpaDemoApplication {
 
     @PostConstruct
     public void initTourData() {
-        // Assuming you have repositories and builders set up for Tours and LogList
         TourEntity tour = TourEntity.builder()
                 .name("FH-Tour")
                 .description("Explore historic Vienna")

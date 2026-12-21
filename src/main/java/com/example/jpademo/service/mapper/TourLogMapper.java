@@ -52,7 +52,7 @@ public class TourLogMapper {
                 .id(source.getId())
                 .details(source.getDetails())
                 .timestamp(source.getTimestamp())
-                .tourId(source.getTour().getId())  // Assuming the tour is not null
+                .tourId(source.getTour().getId())
                 .build();
     }
 
