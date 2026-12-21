@@ -1,7 +1,7 @@
 # Tour Planner
 
 App to plan tours (hiking, biking, ...) and keep a log of every time you did one.
-Team project (2 people) for university.
+
 
 Backend with Spring Boot + PostgreSQL, frontend with React.
 
